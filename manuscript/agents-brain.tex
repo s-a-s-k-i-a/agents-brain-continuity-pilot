@@ -10,6 +10,7 @@
 \usepackage[authoryear,round]{natbib}
 \usepackage[hyphens]{url}
 \usepackage{hyperref}
+\input{artifact-links}
 \usepackage{xcolor}
 \definecolor{ink}{HTML}{2A3D57}
 \hypersetup{hidelinks,pdfauthor={Saskia Teichmann},
@@ -35,11 +36,13 @@ refer to recovering the intended role, using current operating rules,
 and continuing work from authoritative project records. We describe their architectural
 boundaries and report evidence from repository recovery, historical run
 receipts, and a supervised issue-based handoff. We also evaluate a
-bounded synthetic task family in two batches of 16 fresh CLI sessions, comparing an
+bounded synthetic task family in two batches of \PilotEvidence{16} fresh CLI sessions, comparing an
 archived handoff with the same handoff supplemented by current records.
 \input{abstract-result}
 The study tests evidence use under controlled inputs, leaving live
 refresh, natural retrieval, and broader cross-harness reliability open.
+
+\noindent Research artifact: \ArtifactRepository.
 \end{abstract}
 
 \section{Introduction}\label{introduction}
@@ -335,7 +338,7 @@ brain and project records. The instruction about source precedence and
 the response format are identical across conditions. Each configuration
 runs each pair in fresh CLI sessions, with a pre-shuffled launch order,
 up to four concurrent processes, one attempt per cell and an
-85-second timeout. There are 16 attempts per
+\PilotEvidence{85}-second timeout. There are \PilotEvidence{16} attempts per
 batch across the two configurations. Both receive the documents in the prompt.
 This keeps information delivery comparable and leaves natural retrieval,
 vendor memory features, and cross-runtime causality untested.
@@ -455,7 +458,7 @@ The synthetic artifact contains the frozen prompts, scoring code, and
 normalized responses. The command \texttt{python3 scripts/rescore.py}
 recomputes Table~\ref{tab:pilot} from both batches without provider
 access. Its recorded output is in
-\nolinkurl{results/continuity_pilot.json}. Production records and
+\PilotEvidence{the archived pilot results}. Production records and
 original provider traces remain private. The offline result documents
 the recomputation, using the previously recorded responses.
 
