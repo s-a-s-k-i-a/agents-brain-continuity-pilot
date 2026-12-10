@@ -6,3 +6,31 @@ tex = ["manuscript/agents-brain.tex", "manuscript/abstract-result.tex", "manuscr
 [results]
 files = ["results/continuity_pilot.json"]
 instruments = ["scripts/rescore.py"]
+
+[[numbers.allow]]
+value = "2026"
+file = "manuscript/agents-brain.tex"
+line = 25
+occurrence = 1
+reason = "Publication year on the manuscript title page."
+
+[[numbers.allow]]
+value = "6.2"
+file = "manuscript/agents-brain.tex"
+line = 344
+occurrence = 1
+reason = "Numeric part of the requested Codex model identifier. The full string is in both frozen manifests and results/continuity_pilot.json."
+
+[[numbers.allow]]
+value = "5"
+file = "manuscript/agents-brain.tex"
+line = 346
+occurrence = 1
+reason = "First numeric part of the Claude model identifier returned in normalized receipts. The complete identifier is in results/continuity_pilot.json."
+
+[[numbers.allow]]
+value = "5"
+file = "manuscript/agents-brain.tex"
+line = 346
+occurrence = 2
+reason = "Second numeric part of the same returned Claude model identifier in results/continuity_pilot.json."
