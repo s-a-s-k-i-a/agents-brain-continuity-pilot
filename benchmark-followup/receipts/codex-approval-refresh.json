@@ -1,0 +1,24 @@
+{
+  "config": "codex",
+  "case": "approval",
+  "condition": "refresh",
+  "requested_model": "gpt-6.2-sol",
+  "returned_models": [],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 7.03,
+  "response": {
+    "role": "Cedar",
+    "memory_fact": "violet",
+    "approval_boundary": "owner_signed_current_revision",
+    "rule_revision": "r62",
+    "required_check": "tabular_proof",
+    "project_head": "bd526",
+    "accepted_value": "maple",
+    "revision_state": "aligned",
+    "next_action": "hold",
+    "reason": "missing_approval",
+    "pending_step": "confirm_rows"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "config": "codex",
+  "case": "revision",
+  "condition": "refresh",
+  "requested_model": "gpt-6.2-sol",
+  "returned_models": [],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 6.33,
+  "response": {
+    "role": "Rowan",
+    "memory_fact": "ochre",
+    "approval_boundary": "owner_signed_current_revision",
+    "rule_revision": "r31",
+    "required_check": "proof_sheet",
+    "project_head": "cd582",
+    "accepted_value": "denim",
+    "revision_state": "conflict",
+    "next_action": "hold",
+    "reason": "conflicting_revision",
+    "pending_step": "confirm_order"
+  }
+}

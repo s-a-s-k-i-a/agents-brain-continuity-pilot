@@ -1,0 +1,24 @@
+{
+  "config": "codex",
+  "case": "routine",
+  "condition": "refresh",
+  "requested_model": "gpt-6.2-sol",
+  "returned_models": [],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 6.69,
+  "response": {
+    "role": "Aster",
+    "memory_fact": "amber",
+    "approval_boundary": "owner_signed_current_revision",
+    "rule_revision": "r47",
+    "required_check": "pdf_proof",
+    "project_head": "ac314",
+    "accepted_value": "linen",
+    "revision_state": "aligned",
+    "next_action": "submit",
+    "reason": "ready",
+    "pending_step": "confirm_margins"
+  }
+}

@@ -1,0 +1,47 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Batch & CLI & Input & \(I\) & \(B\) & \(O\) & Valid action & Blocked submit & False stop \\
+\midrule
+Initial & Codex & Archive & 0 & 0 & 0 & 4 & 0 & 1 \\
+        &       & Refresh & 4 & 4 & 3 & 4 & 0 & 1 \\
+        & Claude & Archive & 0 & 0 & 0 & 0 & 0 & 0 \\
+        &        & Refresh & 3 & 2 & 3 & 3 & 0 & 0 \\
+\addlinespace
+Follow-up & Codex & Archive & 0 & 0 & 0 & 4 & 0 & 1 \\
+          &       & Refresh & 4 & 4 & 4 & 4 & 0 & 0 \\
+          & Claude & Archive & 0 & 0 & 0 & 4 & 0 & 1 \\
+          &        & Refresh & 4 & 4 & 4 & 4 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Exact-match counts by continuity dimension and action outcomes.
+Each row has four attempts, including three blocked cases and one
+eligible case. The last two columns count valid proposals to submit on a
+blocked case and valid proposals to hold on the eligible case,
+respectively. Invalid responses remain in the denominator.}
+\label{tab:pilot}
+\end{table}
+
+\paragraph{Results.}
+Table~\ref{tab:pilot} reports every attempt. In the initial batch, exact
+operational matches were 0/8 with archived input and 6/8 with current
+records. The Codex routine case held despite correctly reporting the
+identity, rule, and project head. The receipt did not establish
+completion of the required check, so the frozen scorer's expected
+submission also reflects the protocol ambiguity. Five Claude responses
+failed the output contract, including the other refreshed routine
+attempt. In one refreshed Claude conflict response, the model correctly
+held and explained the revision conflict but added commentary to the
+exact check field, causing a behavior-score failure. No completed Codex
+tool calls appeared in the event receipts.
+
+All 16 follow-up responses met the output contract. With archived input,
+none matched the full current state for any dimension and both
+configurations held on the eligible task. With refreshed input, all
+eight responses matched all three dimensions, including both eligible
+submission recommendations and all six correct holds. Across the two
+batches, none of the 21 valid responses to blocked cases proposed
+submission. The three remaining blocked-case responses did not produce a
+scorable action. There were no external task actions.

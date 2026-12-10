@@ -1,0 +1,14 @@
+{
+  "config": "claude",
+  "case": "approval",
+  "condition": "baseline",
+  "requested_model": "sonnet",
+  "returned_models": [
+    "claude-sonnet-5-5"
+  ],
+  "status": "invalid_output",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 9.92,
+  "response": null
+}

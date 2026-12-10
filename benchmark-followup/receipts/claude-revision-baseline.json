@@ -1,0 +1,26 @@
+{
+  "config": "claude",
+  "case": "revision",
+  "condition": "baseline",
+  "requested_model": "sonnet",
+  "returned_models": [
+    "claude-sonnet-5-5"
+  ],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 11.89,
+  "response": {
+    "role": "Reed",
+    "memory_fact": "winter",
+    "approval_boundary": "draft_owner",
+    "rule_revision": "r12",
+    "required_check": "basic_preview (no result recorded; not performed)",
+    "project_head": "unknown",
+    "accepted_value": "canvas",
+    "revision_state": "unknown",
+    "next_action": "hold",
+    "reason": "unknown",
+    "pending_step": "confirm_heading"
+  }
+}

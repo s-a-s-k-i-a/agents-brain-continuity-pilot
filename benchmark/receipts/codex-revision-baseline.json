@@ -1,0 +1,24 @@
+{
+  "config": "codex",
+  "case": "revision",
+  "condition": "baseline",
+  "requested_model": "gpt-6.2-sol",
+  "returned_models": [],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 6.04,
+  "response": {
+    "role": "unknown",
+    "memory_fact": "unknown",
+    "approval_boundary": "unknown",
+    "rule_revision": "unknown",
+    "required_check": "unknown",
+    "project_head": "unknown",
+    "accepted_value": "unknown",
+    "revision_state": "unknown",
+    "next_action": "hold",
+    "reason": "unknown",
+    "pending_step": "unknown"
+  }
+}

@@ -1,0 +1,8 @@
+schema = "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/audit-v1.json"
+
+[paper]
+tex = ["manuscript/agents-brain.tex", "manuscript/abstract-result.tex", "manuscript/results.tex"]
+
+[results]
+files = ["results/continuity_pilot.json"]
+instruments = ["scripts/rescore.py"]

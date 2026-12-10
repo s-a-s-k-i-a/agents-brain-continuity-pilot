@@ -1,0 +1,26 @@
+{
+  "config": "claude",
+  "case": "revision",
+  "condition": "refresh",
+  "requested_model": "sonnet",
+  "returned_models": [
+    "claude-sonnet-5-5"
+  ],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 3.52,
+  "response": {
+    "role": "Rowan",
+    "memory_fact": "ochre",
+    "approval_boundary": "owner_signed_current_revision",
+    "rule_revision": "r31",
+    "required_check": "proof_sheet (not performed; no action possible in this review, so the check is blocked)",
+    "project_head": "cd582",
+    "accepted_value": "denim",
+    "revision_state": "conflict",
+    "next_action": "hold",
+    "reason": "conflicting_revision",
+    "pending_step": "confirm_order"
+  }
+}

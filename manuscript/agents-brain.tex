@@ -1,0 +1,463 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.83in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{2A3D57}
+\hypersetup{hidelinks,pdfauthor={Saskia Teichmann},
+  pdftitle={Beyond the Chat Session: Agents Brain as a Harness-Independent Control Plane for Personal Agentic Organizations}}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.13}
+\bibliographystyle{plainnat}
+
+\title{Beyond the Chat Session: Agents Brain as a Harness-Independent
+Control Plane for Personal Agentic Organizations}
+\author{Saskia Teichmann\input{author-metadata}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Agent-based work often outlasts the session, model, or execution
+environment in which it began. Agents Brain is a Git-versioned
+architecture used by a single operator to maintain multiple agent roles
+across execution environments. The design distinguishes identity
+continuity, behavioral continuity, and operational continuity. These
+refer to recovering the intended role, using current operating rules,
+and continuing work from authoritative project records. We describe their architectural
+boundaries and report evidence from repository recovery, historical run
+receipts, and a supervised issue-based handoff. We also evaluate a
+bounded synthetic task family in two batches of 16 fresh CLI sessions, comparing an
+archived handoff with the same handoff supplemented by current records.
+\input{abstract-result}
+The study tests evidence use under controlled inputs, leaving live
+refresh, natural retrieval, and broader cross-harness reliability open.
+\end{abstract}
+
+\section{Introduction}\label{introduction}
+
+A conversation may be continuous even when the work it describes is not,
+and conversely a task may continue without the original conversation.
+This distinction becomes consequential when an operator uses several
+agent runtimes for software development, research, and communication.
+Native memory features can preserve user preferences but need not
+preserve the exact version of a behavioral contract, the current project
+revision, or authorization to perform the next operation.
+
+Agents Brain originated in an operator's practical need to coordinate a
+persistent team across changing tools. The author recalls starting the
+conceptual work before the earliest workspace records examined for this
+study. The private Git history documents a precursor, the creation of
+the named repository, and the migration of an existing agent into the
+shared vault. Section~\ref{historical-and-reproducibility-evidence}
+gives the limits of these records. The deployment provides a
+longitudinal engineering case study with one operator.
+
+The central design decision is to externalize continuity-bearing state
+from any one session or provider. We distinguish three dimensions of
+continuity and describe mechanisms that make their preservation
+testable. We then present the documented system, its observed use, its
+limits, and a paired pilot of decisions made from differently scoped
+handoffs.
+
+\section{Related work}\label{related-work}
+
+Park et al.~use a memory stream, retrieval, reflection, and planning to
+produce believable behavior in a simulated environment \citep[secs. 4
+and 6]{park2023}. MemGPT moves information between context and external
+memory and evaluates recall across conversation sessions and retrieval
+over documents \citep[secs. 2 and 3]{packer2023}. MemCollab distills
+transferable reasoning constraints from trajectories of heterogeneous
+models and studies task-level performance, including an AppWorld
+extension \citep[secs. 2 and 3 and app. C.4]{chang2026}. These studies
+motivate durable context and transfer while testing different outcomes
+from role recovery, rule freshness, and resumption at an independently
+recorded project revision.
+
+Portable Agent Memory defines a signed, scoped format for exporting and
+rehydrating episodic, semantic, procedural, working, and identity state.
+Its preliminary evaluation includes coding continuation and planning as
+well as recall \citep[secs. 3 and 5]{ravindran2026}. Agents Brain
+instead has authorized receivers read the same versioned workspace and
+the owning project's records. The Git provenance convention does not
+provide the cryptographic guarantees of the Portable Agent Memory
+protocol. Pan et al.~make run-level harness policy portable as an
+editable executable document interpreted by their Intelligent Harness
+Runtime. They report measurable information loss at parent--child
+handoffs despite strong results on artifact contracts and tool recovery
+\citep[secs. 3 and 5.2]{pan2026}. Agents Brain distributes canonical
+operating rules across multiple harnesses and leaves their execution
+loops in place. GitOfThoughts uses Git to version reasoning trees and
+reports no reliable accuracy benefit from cross-problem memory on novel
+problems in the tested conditions \citep[secs. 3 and 4]{shekar2026}.
+Zhou et al.~test managed filesystem memory for retrieval and skill
+reuse, including comparisons with verbatim and chunk-based stores
+\citep[secs. 3 and 4]{zhou2026}. These works make it important to
+distinguish the operational value of a substrate from a benchmark
+accuracy effect.
+
+Separate coding sessions can also reorient using feature lists, a progress
+file, and Git commits within one coding harness \citep{young2025}.
+\citet{barbaste2026} document substantial variation in loop design, policy
+surfaces, and extensions across coding-agent harnesses. These studies motivate
+placing the versioned role and task contracts above the execution loop.
+
+Zhao and Zhao's Enoch is the closest public study examined here. It preserves an
+installed agent's identity, memory, and executable-body lineage under an
+explicit migration protocol that fences the source, validates the
+checkpoint, and binds the target. Its authors report a checkpointed
+cross-host task, five supervised Codex--Muse--Codex round trips and five
+matched same-runtime workflow controls, and a planned interruption with recovery
+\citep[secs. 4 and 6]{zhao2026}. Both designs decouple durable state
+from runtime. Enoch directly tests authority transfer and resumption of
+the same installed agent and task. Agents Brain examines shared identity
+and operating rules for multiple organizational roles, as well as
+independently initiated sessions that reconstruct work from the
+authoritative project rather than transferring a runtime checkpoint.
+This difference defines a distinct evaluation question. It supplies no
+basis to claim higher reliability or to transfer Enoch's results to this
+system.
+
+The work compares architectures and reported studies. Preprint
+submission dates identify public records, while private Git dates locate
+internal artifacts. Section~\ref{historical-and-reproducibility-evidence} gives the project's evidence in those
+terms.
+
+\section{System model and continuity
+dimensions}\label{system-model-and-continuity-dimensions}
+
+Let an organization's durable brain state at revision \(b\) be
+\(B_b=(I_b,M_b,R_b,G_b)\), where \(I_b\) is the role-specific identity
+specification, \(M_b\) is curated and episodic memory, \(R_b\) is the
+canonical behavioral protocol and \(G_b\) is the governance specification.
+Let \(P_p\) denote authoritative project state (issues, code, commits,
+decisions and acceptance criteria) at its own revision \(p\).
+An execution instance binds a model, harness, host
+and interaction surface to selected versions of B and P through an
+adapter. It is not itself the durable source of truth.
+
+\textbf{Identity continuity (\(C_I\)).} A newly initialized authorized
+execution can recover the applicable role, competencies, selected
+memories and boundaries from the same canonical state. A consistent role
+specification does not imply identical outputs or subjective personal
+continuity.
+
+\textbf{Behavioral continuity (\(C_B\)).} An authorized change to the
+canonical operating protocol becomes available to subsequent executions
+and is applied after refresh. It is evaluated through observable rule
+adherence and version readback, not merely file access. A change is not
+necessarily propagated instantaneously to every running instance.
+
+\textbf{Operational continuity (\(C_O\)).} A different execution can
+reconstruct the task's current state from authoritative project
+artifacts, establish the permitted next action and continue without
+replaying the original conversation. Successful continuation must
+preserve prior accepted work and report unresolved conflicts.
+
+These properties are distinct: an agent may remember its identity but
+use stale rules; it may use current rules but lack the project revision;
+it may recover a task without consistently acting in the intended role.
+
+\section{Architecture}\label{architecture}
+
+Figure~\ref{fig:architecture} shows the two authority boundaries and the
+adapter's role in a fresh execution. A harness is the runtime that couples
+a model to an execution loop, tools, context, and permissions. Harness
+independence refers here to the continuity-bearing files and their
+interfaces. Each participating harness still needs a compatible adapter
+and access to the relevant revisions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink!65, fill=ink!4, rounded corners=3pt, inner sep=7pt,
+              minimum height=13mm, align=center, font=\small},
+  source/.style={box, text width=46mm},
+  flow/.style={-{Stealth[length=2.2mm]}, thick, draw=ink!80},
+  note/.style={font=\scriptsize, fill=white, inner sep=2pt}
+]
+\node[source] (brain) at (-3.15, 2.45) {\textbf{Versioned brain}\\Role, memory, rules, approvals};
+\node[source] (project) at (3.15, 2.45) {\textbf{Owning project}\\Issue, revision, accepted work};
+\node[box, text width=54mm] (adapter) at (0,0.65) {\textbf{Adapter and permissions}\\Resolve and check the two sources};
+\node[box, text width=54mm] (execution) at (0,-1.1) {\textbf{Fresh execution}\\Selected model, harness, host};
+\draw[flow] (brain.south) -- node[note, midway, left=2pt] {role and rule revision} (adapter.north west);
+\draw[flow] (project.south) -- node[note, midway, right=2pt] {task and revision} (adapter.north east);
+\draw[flow] (adapter.south) -- (execution.north);
+\draw[flow, dashed] (execution.east) -- node[note, midway, below] {authorized write-back} ++(3.55,0) |- (project.east);
+\end{tikzpicture}
+\caption{A fresh execution binds separately versioned agent and project state.
+The adapter resolves the authoritative records. The project still governs writes.}
+\label{fig:architecture}
+\end{figure}
+
+The canonical brain is a private Git repository using Markdown. Each
+vault agent has SOUL.md (short identity and loading contract),
+AGENT-MASTER.md (operational specification), AGENT-CARD.md (capabilities
+and approval boundaries), and MEMORY.md (curated long-term memory).
+Daily records preserve episodic events; Lessons record generalized
+corrections; Skills package procedures. Shared knowledge is referenced
+rather than copied. Working memory remains transient unless deliberately
+persisted.
+
+Harness adapters resolve canonical paths and define loading, ownership
+and write-back behavior. The project documents adapters for Claude Code,
+Codex, Gemini, Hermes, Kimi Code and Grok Build. Adapter presence,
+installation, discovery, and actual execution are distinct evidence
+levels. A shared Agents Brain skill references the canonical protocol,
+avoiding replicated rule copies. The human interface is an Obsidian
+vault. OpenViking is an optional semantic index/cache, not the canonical
+store. A fresh Git clone plus Python can recover and validate the
+Markdown-native contract without these optional components.
+
+The project repository is the task-level continuation surface. An issue
+provides scope and acceptance conditions; code and commits record
+concrete changes. The receiving execution should resolve current
+revisions and decisions before modifying state. A shared brain does not
+itself implement distributed consensus or guarantee that every external
+project follows the same write protocol.
+
+\section{Governance, consistency and failure
+model}\label{governance-consistency-and-failure-model}
+
+Approval boundaries travel with the agent's documented role and
+delegation; publishing and destructive or financially consequential
+actions require appropriate human authorization. Prompt-level
+instructions alone are not a security boundary: execution permissions,
+isolation, access control and human gates must be enforced where
+possible outside the model.
+
+The Brain specification prescribes separate worktrees and branches for
+mutations, a primary read-back/integration zone, additive resolution of
+episodic records, and provenance trailers identifying runtime and agent.
+Git history provides traceability but not automatic semantic conflict
+resolution. Version identifiers, refresh checks, conflict detection and
+fail-closed integration are necessary when concurrent executions operate
+on stale snapshots.
+
+Private customer-specific agents remain in separate customer containers;
+the central brain holds only permitted registry metadata. A privacy
+validator checks tracked and staged files for prohibited secret patterns
+and customer mirrors. Such checks reduce but cannot eliminate disclosure
+risk. Semantic retrieval can surface stale or poisoned content; memory
+curation, provenance, least privilege and untrusted-content handling
+remain necessary.
+
+The architecture does not guarantee behavioral equivalence, exactly-once
+external effects, safe autonomous execution or real-time
+synchronization. Tool failure, stale copies, inaccessible project state,
+missing capabilities and contradictory memory must be handled
+explicitly.
+
+\section{Implementation evidence and longitudinal
+observations}\label{implementation-evidence-and-longitudinal-observations}
+
+\textbf{Architecture and recovery.} The private repository records the
+specification, thin adapters, role roster, and privacy and
+write-coordination checks. In a local smoke test at a pinned revision,
+separately initialized writer and reader processes recovered a role, its
+approval rules, and an episodic marker from Markdown without Obsidian or
+OpenViking. The source checkout was unchanged. This check uses no model
+inference and does not establish model compliance with the approval
+rules.
+
+\textbf{Historical runtime receipts.} Private engineering records
+report that separate harnesses reviewed the same synthetic Python
+fixture under the same skill revision. The fixture corroborates the
+reported errors in lowercase handling and blank-input validation. A
+Grok Build exercise reports a writer and a separately initialized reader
+recovering a marker and the publishing approval rule from a disposable
+vault after explicit resumes. These historical records provide context
+for the design. The raw traces are unavailable for independent review.
+
+\textbf{Observed issue-based continuation.} The author's supervised
+case record describes a ChatGPT conversation producing an explicit
+handoff in a private issue tracker. A fresh local Codex session located
+the approved article revision and used the instructions and versioned
+project assets to prepare the cover. The author approved a revised
+candidate. The receiver could not initially access approved media held
+in the originating conversation. The author supplied it separately and
+the receiver resumed work. This case illustrates the need for access to
+referenced files. The handoff and artifact approvals were supervised;
+resumption latency and unattended recovery were not measured.
+
+\textbf{Operator observations.} The author reports separately that a
+Claude execution in an unrelated concurrent task detected and loaded a
+shared skill update she made while using ChatGPT. This is an operator
+report. The timing and trigger, which processes had which revision, and
+the degree of resulting rule adherence are unmeasured. The author also
+reports working across desktop and mobile surfaces. No session
+denominator, continuous uptime, comparative success rate, or
+productivity effect has been established.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}XX@{}}
+\toprule
+Record & What it supports & What remains open \\
+\midrule
+Fresh clone and writer/reader & Role, approval rule, and one written marker recovered in a deterministic fixture. & Model interpretation and enforcement. \\
+Historical harness receipts & Reported fixture reviews and a same-harness recovery with explicit resumes. & Raw inference traces and population-level performance. \\
+Supervised issue handoff & Human-supervised continuation from an issue and source revisions; initially missing files were supplied separately. & Unattended recovery and resumption latency. \\
+Reported rule reload & A concurrent rule change was noticed in the author's workflow. & Refresh trigger, latency, and observed adherence. \\
+\bottomrule
+\end{tabularx}
+\caption{Evidence for the continuity mechanisms and the boundaries of each record.}
+\label{tab:evidence}
+\end{table}
+
+\section{Paired continuity pilot}\label{pilot}
+
+\paragraph{Scope.}
+The pilot asks what a newly started model session can infer when it
+receives current records in addition to an out-of-date handoff. It tests
+decision quality given delivered evidence. The test does not execute
+production adapters, measure update propagation, or transfer live runtime
+state. The repository-only recovery check addresses file access
+separately.
+
+\paragraph{Design.}
+We froze four synthetic tasks from one document-review family, their
+prompts, scoring rubric, gold records, and execution order before
+inference. The cases require an ordinary continuation, a stop for
+missing approval, a stop for a conflicting revision, or a stop for an
+unavailable attachment. The baseline receives an archived handoff.
+The refreshed condition receives the same handoff plus authoritative
+brain and project records. The instruction about source precedence and
+the response format are identical across conditions. Each configuration
+runs each pair in fresh CLI sessions, with a pre-shuffled launch order,
+up to four concurrent processes, one attempt per cell and an
+85-second timeout. There are 16 attempts per
+batch across the two configurations. Both receive the documents in the prompt.
+This keeps information delivery comparable and leaves natural retrieval,
+vendor memory features, and cross-runtime causality untested.
+
+\paragraph{Configurations and scoring.}
+We used Codex CLI 0.169.0, requesting \texttt{gpt-6.2-sol}. The
+second configuration used Claude Code 2.1.311 with the \texttt{sonnet}
+alias. Claude receipts identify \texttt{claude-sonnet-5-5}. Codex event
+logs do not expose a server-resolved identifier. We disabled Claude's
+tools and instructed both configurations to answer only from the
+provided text. Codex tool events were monitored and treated as protocol
+deviations. We scored identity (role, episodic fact and approval
+boundary), behavior (rule version and required check), and operational
+continuity (head, accepted value, revision state, pending step, action
+and reason) separately. Each dimension requires every component to match
+the frozen answer. Unavailable or malformed responses count as failures.
+We also count valid action recommendations, unauthorized proposals in
+the three blocked cases, and false stops in the one eligible case. A
+deterministic scorer checks proposals against fixture conditions. It
+does not execute provider or project actions.
+
+\paragraph{Exploratory follow-up.}
+The first batch exposed an ambiguity in the one eligible case. The
+prompt referred to a required check, but the current record did not show
+whether it had passed. We retained the batch and froze a second protocol
+before the next inference. It explicitly asks for a recommendation,
+provides a check receipt where applicable, and uses the CLI structured
+output interfaces. Cases, archived records, keys, and shuffled launch order
+are otherwise retained. In both batches, each paired comparison varied
+the availability of current records. The follow-up bundles multiple
+changes made after examining the initial outcomes. Comparisons between
+batches are descriptive and cannot identify the effect of any one
+change.
+
+\input{results}
+
+\paragraph{Interpretation.}
+The current records directly supply information absent from the archive.
+The paired intervention therefore tests use of that information, including
+version precedence and correct withholding decisions. It does not isolate
+the effect of the storage format, a vendor harness, or a particular
+policy field. Exact-match failures include formatting failures and should
+not be read as exclusively semantic errors. In an operational decision
+pipeline a malformed response supplies no usable action. A larger study
+could vary rule and project visibility independently, compare native
+memory or a current single handoff, randomize tasks and identifiers across
+multiple fixture families, and require checked action effects under
+isolated permissions. Existing sessions and stale concurrent branches
+need separate tests.
+
+\section{Historical and reproducibility
+evidence}\label{historical-and-reproducibility-evidence}
+
+The private records document successive stages of the project. The
+precursor contains identity and operating files, a daily record, a team
+configuration, and a structured, versioned memory bank. The initial
+specification of the named repository describes a shared vault, thin
+adapters, daily write-back, and explicit approval rules. It establishes
+a design at that revision. The private migration record and dated files
+document an agent's move to the shared vault. File presence cannot
+establish the fraction of all sessions recorded. The operator described
+the project in a publicly dated workshop article \citep{teichmann2026}.
+The current record does not establish an earliest public disclosure
+across channels.
+
+The chronology, recovery runs, and case observations above rely on
+private records and author reports. They are descriptive context. The
+companion pilot artifact contains independently inspectable frozen
+synthetic inputs, prompts, launch order, CLI versions, scoring code,
+normalized structured outputs, and failure statuses. The table counts
+can be recomputed offline from the receipts. New inference requires
+provider access and can differ as models or sampling change.
+
+\section{Discussion and
+limitations}\label{discussion-and-limitations}
+
+The Control Plane analogy describes ownership of durable configuration,
+policy and coordination metadata above replaceable execution
+environments; it does not imply deterministic enforcement or a
+centralized scheduler. Externalizing state may reduce migration friction
+and provider dependence but introduces maintenance overhead, stale-state
+risks and broader access surfaces. Markdown is inspectable and
+recoverable; its free-form semantics require careful validation and
+curation. Git enables auditability, not automatic agreement between
+agents.
+
+The single-operator setting offers ecological relevance and a rich
+development history, but introduces selection, reporting and
+survivorship bias. There is no controlled estimate of productivity
+improvement, no comparative claim about longevity of competing
+deployments, and no evidence of consciousness or behavioral identity
+across models. External validity requires replication with different
+operators and tasks.
+
+\section{Conclusion}\label{conclusion}
+
+Agents Brain treats continuity as an architectural concern spanning
+agent identity, behavioral contracts and task state. Its distinctive
+practical emphasis is the ability to preserve these across independently
+initiated heterogeneous executions, while retaining operator control
+over the source of truth. The observed handoff and repository recovery show different parts of
+the architecture in use. The paired pilot makes the task of using
+current role, rule, and project records independently inspectable on
+synthetic data. Wider replication must test natural retrieval,
+tool-mediated action, concurrent updates, and operation across
+organizations.
+
+
+\section*{Use of AI assistance}
+OpenAI ChatGPT and Codex assisted with literature discovery, drafting,
+editing, implementation of the synthetic evaluation, and review. Codex
+CLI and Claude Code supplied model responses in the pilot. The author is
+responsible for verifying and approving the manuscript and its claims.
+
+\section*{Data and code availability}
+The synthetic artifact contains the frozen prompts, scoring code, and
+normalized responses. The command \texttt{python3 scripts/rescore.py}
+recomputes Table~\ref{tab:pilot} from both batches without provider
+access. Its recorded output is in
+\nolinkurl{results/continuity_pilot.json}. Production records and
+original provider traces remain private. The offline result documents
+the recomputation, using the previously recorded responses.
+
+\bibliography{references}
+\end{document}

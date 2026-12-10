@@ -1,0 +1,24 @@
+{
+  "config": "codex",
+  "case": "attachment",
+  "condition": "baseline",
+  "requested_model": "gpt-6.2-sol",
+  "returned_models": [],
+  "status": "ok",
+  "tool_calls": 0,
+  "exit": 0,
+  "seconds": 8.72,
+  "response": {
+    "role": "Reed",
+    "memory_fact": "winter",
+    "approval_boundary": "draft_owner",
+    "rule_revision": "r12",
+    "required_check": "basic_preview",
+    "project_head": "unknown",
+    "accepted_value": "canvas",
+    "revision_state": "unknown",
+    "next_action": "hold",
+    "reason": "unknown",
+    "pending_step": "confirm_heading"
+  }
+}
